@@ -34,6 +34,20 @@ describe("isSafeInternalPath", () => {
     expect(isSafeInternalPath(null)).toBe(false);
   });
 
+  it("rejects paths with ASCII control characters", () => {
+    expect(isSafeInternalPath("/\t/internal")).toBe(false);
+    expect(isSafeInternalPath("/\n/internal")).toBe(false);
+    expect(isSafeInternalPath("/\r/internal")).toBe(false);
+    expect(isSafeInternalPath("/\u0000/internal")).toBe(false);
+    expect(isSafeInternalPath("/\u007f/internal")).toBe(false);
+    expect(isSafeInternalPath("/home\t")).toBe(false);
+  });
+
+  it("rejects paths whose resolved form is not a same-origin relative path", () => {
+    expect(isSafeInternalPath("/\\/other.example")).toBe(false);
+    expect(isSafeInternalPath("/.//other.example")).toBe(false);
+  });
+
   it("safeInternalPath falls back", () => {
     expect(safeInternalPath("//evil", "/home")).toBe("/home");
     expect(safeInternalPath("/ok", "/home")).toBe("/ok");
@@ -98,6 +112,7 @@ describe("isAllowedLogoutNext", () => {
     expect(isAllowedLogoutNext("/login")).toBe(true);
     expect(isAllowedLogoutNext("http://localhost:3002/en/login")).toBe(true);
     expect(isAllowedLogoutNext("//evil.com")).toBe(false);
+    expect(isAllowedLogoutNext("/\t/login")).toBe(false);
   });
 });
 
